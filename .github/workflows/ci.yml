@@ -1,0 +1,51 @@
+name: CI
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+    branches: ["**"]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:15-alpine
+        env:
+          POSTGRES_USER: phase2user
+          POSTGRES_PASSWORD: phase2password
+          POSTGRES_DB: phase2db
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: pip install --no-cache-dir -r requirements.txt
+
+      - name: Run tests
+        env:
+          DATABASE_URL: postgresql://phase2user:phase2password@localhost:5432/phase2db
+          ENVIRONMENT: test
+          SECRET_KEY: test-secret-key-for-ci
+          ADMIN_USERNAME: ece30861defaultadminuser
+          ADMIN_PASSWORD: "correcthorsebatterystaple123(!__+@**(A;DROP TABLE packages"
+          AWS_ACCESS_KEY_ID: minioadmin
+          AWS_SECRET_ACCESS_KEY: minioadmin123
+          S3_BUCKET_NAME: phase2-models
+          S3_ENDPOINT_URL: ""
+          PYTHONPATH: .
+        run: pytest --cov=src --cov-report=xml -v
