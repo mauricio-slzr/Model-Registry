@@ -359,5 +359,4 @@
    > **Required GitHub Secrets for deployment:** `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_REGION`, `ECS_CLUSTER_NAME`, `ECS_BACKEND_SERVICE`,
    `ECS_FRONTEND_SERVice
 
-   ## Acknowledgment
-   - HuggingFace for model hosting
+  
